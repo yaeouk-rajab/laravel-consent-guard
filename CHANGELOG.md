@@ -6,7 +6,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Nothing pending — see `v1.0.0` below for this package's first release.
+## [1.0.1] - 2026-12-25
+
+No code changes: `src`, `config` and `database` are identical to 1.0.0.
+
+### Changed
+- The installed package no longer contains tests, CI files, Docker files,
+  screenshots or internal notes (`.gitattributes` `export-ignore`).
+- README: the package is on Packagist; repository links updated.
+
+### Added
+- Releases are made by tag. Each one is installed into a fresh Laravel
+  application and exercised over HTTP, both before publishing and again from
+  Packagist.
 
 ## [1.0.0] - 2026-08-23
 

@@ -1,0 +1,94 @@
+name: Release
+
+# Pushing a tag vX.Y.Z (or vX.Y.Z-rc.1) on a commit of main publishes a GitHub
+# Release and then proves the version installs from Packagist.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish and verify the release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the release
+      actions: read # read the CI result for the tagged commit
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: consent_guard_smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: The tag must be a version on a commit of main that passed CI
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] ||
+            { echo "not a version tag: $GITHUB_REF_NAME" >&2; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main&status=success" --jq .total_count)"
+          [ "$passed" -gt 0 ] || { echo "CI has not passed on main for $GITHUB_SHA" >&2; exit 1; }
+
+      - name: Take the release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="${version%%-*}" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && (/^## \[/ || /^\[.*\]: /) { exit }
+            on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section for ${version%%-*}" >&2; exit 1; }
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.3"
+          extensions: mbstring, dom, pdo_pgsql, pgsql
+          coverage: none
+
+      - name: Install the release archive and exercise it
+        run: .github/scripts/install-smoke-test.sh archive
+
+      - name: Create the GitHub Release
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then exit 0; fi # job re-run
+          flags=()
+          [[ "$GITHUB_REF_NAME" == *-* ]] && flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md "${flags[@]}"
+
+      # Packagist picks up new tags through its GitHub hook.
+      - name: Wait for Packagist to list this version at this commit
+        run: |
+          url=https://repo.packagist.org/p2/arb-rajab/laravel-consent-guard.json
+          for _ in $(seq 1 40); do
+            ref="$(curl -fsS "$url" | jq -r --arg v "$GITHUB_REF_NAME" \
+              '.packages[][] | select(.version == $v) | .source.reference' | head -1)"
+            [ "$ref" = "$GITHUB_SHA" ] && exit 0
+            sleep 15
+          done
+          echo "Packagist does not list $GITHUB_REF_NAME at $GITHUB_SHA. Update the package on packagist.org, then re-run this job." >&2
+          exit 1
+
+      - name: Install the published version from Packagist
+        run: .github/scripts/install-smoke-test.sh packagist "${GITHUB_REF_NAME#v}"
