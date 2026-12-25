@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           # Matches the PHP floor actually required by the committed
           # composer.lock (Laravel 13.26.x's symfony/* dependencies
@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           # See the matching comment in the lint job: this must satisfy
           # the committed composer.lock's actual PHP floor (>=8.4.1).
@@ -149,7 +149,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           # pcntl/posix: real-process concurrency test (Unix-only, hence
@@ -225,7 +225,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.3"
           extensions: mbstring, dom, pdo_pgsql, pgsql
@@ -241,7 +241,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run osv-scanner
-        uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --recursive
