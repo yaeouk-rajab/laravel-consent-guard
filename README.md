@@ -12,7 +12,7 @@ _Real output from a local run of the Pest suite (42 tests, 103 assertions) again
 
 ## Why a package, and why Laravel again
 
-This portfolio already has a Laravel *application* — [privacy-forge](https://github.com/arb-rajab/privacy-forge),
+This portfolio already has a Laravel *application* — [privacy-forge](https://github.com/yaeouk-rajab/privacy-forge),
 a self-hostable consent/DSAR/retention engine. Building another Laravel
 project here is a deliberate repeat, not a default, for three reasons:
 
@@ -119,11 +119,6 @@ cross-references:
   Eloquent CRUD and works on any database Laravel supports.
 
 ## Installation
-
-> **Not yet on Packagist** — see "Packagist publishing" below. Until then,
-> require it via a [path or VCS repository](https://getcomposer.org/doc/05-repositories.md#path)
-> pointing at this repository; the command below is what it becomes once
-> published.
 
 ```bash
 composer require arb-rajab/laravel-consent-guard
@@ -285,8 +280,7 @@ test suite:
 - A fresh `laravel/laravel` (13.26.1) application was built from scratch
   and this package installed into it with a genuine
   `composer require arb-rajab/laravel-consent-guard` (via a local `path`
-  repository standing in for Packagist, since this package isn't published
-  there yet — see "Packagist publishing" below), not required as a
+  repository, before this package was on Packagist), not required as a
   Testbench dev dependency.
 - Both features were driven through **real HTTP requests** against that
   separate application's own `php artisan serve` process: a
@@ -313,7 +307,7 @@ the concurrency test, real forked OS processes (`pcntl`/`posix` — Unix
 only). A `docker-compose.yml` is provided for exactly this:
 
 ```bash
-git clone https://github.com/arb-rajab/laravel-consent-guard.git
+git clone https://github.com/yaeouk-rajab/laravel-consent-guard.git
 cd laravel-consent-guard
 
 docker compose up -d --build
@@ -360,30 +354,16 @@ portfolio:
   in a separate throwaway Laravel application (see "Proven end-to-end"
   above), the version-compatibility matrix re-confirmed against real CI
   logs, this README finished for a real stranger to follow, `v1.0.0`
-  tagged, and `UPGRADE.md` added. **Packagist publishing itself is a
-  deferred, human-only step** — see below.
+  tagged, and `UPGRADE.md` added.
 
-## Packagist publishing
+## Releases
 
-This package is not yet published to Packagist. Doing so requires a real
-Packagist account and submitting the repository there, which is not
-something that can be done from this environment (no such credentials
-exist here) — the same situation as the cloud-provisioning step in
-privacy-forge: a human step, stated plainly rather than faked. To publish
-`v1.0.0` once tagged:
-
-1. Create (or sign in to) a [Packagist](https://packagist.org) account.
-2. Submit `https://github.com/arb-rajab/laravel-consent-guard` as a new
-   package. Packagist reads `composer.json` directly from the repository,
-   so no separate metadata upload is needed.
-3. On the package's Packagist settings page, add the GitHub webhook (or
-   use Packagist's own "GitHub Hook" one-click setup, which requires
-   granting Packagist access to the GitHub account/org) so new tags are
-   picked up automatically — without it, updates require manually clicking
-   "Update" on Packagist after every future release.
-4. Confirm `composer require arb-rajab/laravel-consent-guard` resolves the
-   package from a machine that has never had the `path` repository
-   override this README's own integration proof used.
+The package is published on
+[Packagist](https://packagist.org/packages/arb-rajab/laravel-consent-guard).
+To release, add a `## [X.Y.Z]` section to `CHANGELOG.md`, merge to `main`, wait
+for CI, then push the tag `vX.Y.Z`. `.github/workflows/release.yml` installs the
+release archive into a fresh Laravel application, creates the GitHub Release,
+waits for Packagist to list the version and installs it again from there.
 
 ## License
 

@@ -203,6 +203,37 @@ jobs:
       - name: Run tests (Pest)
         run: composer test
 
+  install-smoke-test:
+    name: Install into a fresh Laravel app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: consent_guard_smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.3"
+          extensions: mbstring, dom, pdo_pgsql, pgsql
+          coverage: none
+
+      - name: Install the release archive and exercise it
+        run: .github/scripts/install-smoke-test.sh archive
+
   dependency-scan:
     name: Dependency vulnerability scan (osv-scanner)
     runs-on: ubuntu-24.04
